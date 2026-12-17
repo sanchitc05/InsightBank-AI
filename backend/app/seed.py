@@ -7,7 +7,9 @@ import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.database import SessionLocal, engine, Base
+from sqlalchemy.orm import Session
+
+from app.database import Base, SessionLocal, engine
 from app.models.category import Category
 
 
@@ -87,20 +89,27 @@ DEFAULT_CATEGORIES = [
 ]
 
 
+def seed_default_categories(db: Session) -> int:
+    """Insert default categories into the given session if they don't exist."""
+    existing = {c.name for c in db.query(Category).all()}
+    added = 0
+    for cat_data in DEFAULT_CATEGORIES:
+        if cat_data["name"] not in existing:
+            db.add(Category(**cat_data))
+            added += 1
+    if added:
+        db.commit()
+    return added
+
+
 def seed_categories():
-    """Insert default categories if they don't exist."""
+    """CLI entry point to populate default categories."""
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
-        existing = {c.name for c in db.query(Category).all()}
-        added = 0
-        for cat_data in DEFAULT_CATEGORIES:
-            if cat_data["name"] not in existing:
-                cat = Category(**cat_data)
-                db.add(cat)
-                added += 1
-        db.commit()
-        print(f"✅ Seeded {added} categories ({len(existing)} already existed)")
+        existing_count = db.query(Category).count()
+        added = seed_default_categories(db)
+        print(f"Seeded {added} categories ({existing_count} already existed)")
     finally:
         db.close()
 

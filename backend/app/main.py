@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
-from app.routers import statements, transactions, insights, auth
+from app.routers import analytics, auth, insights, statements, transactions
 from app.database import engine, Base, SessionLocal, seed_categories
 from app.api_version import API_V1_PREFIX
 from app.exceptions import StatementParsingException
@@ -23,8 +23,14 @@ load_dotenv()
 UPLOAD_DIR = os.getenv("UPLOAD_DIR", "./uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-# Create all tables
-Base.metadata.create_all(bind=engine)
+# Setup logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Create tables at import time only in test mode (Alembic manages schema otherwise)
+if os.getenv("TESTING"):
+    Base.metadata.create_all(bind=engine)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -32,50 +38,45 @@ async def lifespan(app: FastAPI):
     try:
         # Seed categories
         seed_categories(db)
-        
+
         # Cleanup orphaned states: Reset any statements still in PROCESSING to FAILED on startup
         from app.models.statement import Statement
+
         orphaned = db.query(Statement).filter(Statement.status == "PROCESSING").all()
         if orphaned:
             for stmt in orphaned:
                 stmt.status = "FAILED"
                 stmt.error_log = "Processing interrupted by server restart."
             db.commit()
-            print(f"Cleanup: Reset {len(orphaned)} orphaned statements to FAILED.")
-            
+            logger.info("Cleanup: Reset %d orphaned statements to FAILED.", len(orphaned))
+
     finally:
         db.close()
     yield
 
-# Setup logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="Bank Statement Analyzer API",
+    title="InsightBank AI API",
     description="API for parsing bank statements, managing transactions, and generating financial insights.",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
+
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     """Catch all unhandled exceptions and log them with traceback."""
-    error_msg = f"Unhandled exception: {str(exc)}\n{traceback.format_exc()}"
-    logger.error(error_msg)
-    
-    # Also log to a dedicated file for easy access
-    with open("error_log.txt", "a") as f:
-        f.write(f"\n{'='*50}\n")
-        f.write(f"Timestamp: {datetime.now()}\n")
-        f.write(f"Path: {request.url.path}\n")
-        f.write(error_msg)
-        
+    logger.error(
+        "Unhandled exception on %s: %s\n%s",
+        request.url.path,
+        exc,
+        traceback.format_exc(),
+    )
     return JSONResponse(
         status_code=500,
-        content={"detail": "Internal Server Error. Check server logs or error_log.txt for details."},
+        content={"detail": "Internal Server Error. Check server logs for details."},
     )
 
 app.state.limiter = limiter
@@ -114,9 +115,10 @@ app.add_middleware(
 app.include_router(auth.router, prefix=API_V1_PREFIX + "/auth", tags=["Auth"])
 app.include_router(statements.router, prefix=API_V1_PREFIX, tags=["Statements"])
 app.include_router(transactions.router, prefix=API_V1_PREFIX, tags=["Transactions"])
+app.include_router(analytics.router, prefix=API_V1_PREFIX, tags=["Analytics & Insights"])
 app.include_router(insights.router, prefix=API_V1_PREFIX, tags=["Analytics & Insights"])
 
 
 @app.get("/", tags=["Health"])
 def health_check():
-    return {"status": "ok", "message": "Bank Statement Analyzer API is running"}
+    return {"status": "ok", "message": "InsightBank AI API is running"}

@@ -27,7 +27,7 @@ export default function Settings() {
           currency: data.currency || 'INR',
           profile_image_url: data.profile_image_url || ''
         });
-      } catch (err) {
+      } catch {
         showToast('Failed to load profile', 'error');
       } finally {
         setLoading(false);
@@ -49,7 +49,7 @@ export default function Settings() {
       await updateMe(profile);
       setSaveStatus('success');
       showToast('Profile updated successfully', 'success');
-    } catch (err) {
+    } catch {
       setSaveStatus('error');
       showToast('Failed to update profile', 'error');
     } finally {

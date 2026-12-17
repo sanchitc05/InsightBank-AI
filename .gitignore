@@ -64,6 +64,8 @@ uploads/
 _tmp_ocr_pages/
 backend/_tmp_ocr_pages/
 statement_ocr.txt
+debug_ocr_output.txt
+error_log.txt
 test_output.txt
 tmp_winocr.ps1
 build_output.txt
@@ -79,3 +81,12 @@ dev_log.txt
 .gemini/
 .planning/
 gsd-template/
+adapters/
+/scripts/
+docs/GSD-STYLE.md
+docs/PROJECT_RULES.md
+docs/runbook.md
+docs/model-selection-playbook.md
+docs/model_capabilities.yaml
+docs/token-optimization-guide.md
+docs/bank-analyzer-master-prompt.md
