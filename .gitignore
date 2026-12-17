@@ -64,6 +64,8 @@ uploads/
 _tmp_ocr_pages/
 backend/_tmp_ocr_pages/
 statement_ocr.txt
+debug_ocr_output.txt
+error_log.txt
 test_output.txt
 tmp_winocr.ps1
 build_output.txt
