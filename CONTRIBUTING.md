@@ -6,9 +6,9 @@ Thank you for your interest in contributing! This guide will help you get starte
 
 ### Prerequisites
 
-- Python 3.10+
-- Node.js 18+
-- PostgreSQL 16+ or Docker
+- Python 3.11
+- Node.js 20+
+- PostgreSQL 16 or Docker
 - Git
 
 ### 1. Fork & Clone
@@ -29,8 +29,9 @@ python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
 
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env   # then edit with your DB credentials
+alembic upgrade head
 uvicorn app.main:app --reload
 ```
 

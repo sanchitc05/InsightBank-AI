@@ -3,7 +3,7 @@
 ## Quick Start
 
 ### Step 1: Use Query Hooks
-Replace `useAsync` with React Query hooks from `useQueries.js`:
+Replace `useAsync` with TanStack Query hooks from `frontend/src/hooks/` (`useStatements.js`, `useTransactions.js`, `useAnalytics.js`, `useInsights.js`):
 
 **Before (useAsync):**
 ```javascript
@@ -21,10 +21,10 @@ const Dashboard = () => {
 
 **After (React Query):**
 ```javascript
-import { useStatementsQuery } from '../hooks/useQueries';
+import { useStatements } from '../hooks/useStatements';
 
 const Dashboard = () => {
-  const { data, isLoading, error, isError } = useStatementsQuery();
+  const { data, isLoading, error, isError } = useStatements();
   
   if (isLoading) return <Skeleton />;
   if (isError) return <ErrorBanner error={error} />;
@@ -36,10 +36,10 @@ const Dashboard = () => {
 Use mutation hooks for create/update/delete operations:
 
 ```javascript
-import { useGenerateInsightsMutation } from '../hooks/useQueries';
+import { useGenerateInsights } from '../hooks/useInsights';
 
 const Insights = () => {
-  const mutation = useGenerateInsightsMutation();
+  const mutation = useGenerateInsights();
   
   const handleGenerate = async () => {
     await mutation.mutateAsync(statementId);
