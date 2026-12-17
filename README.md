@@ -44,7 +44,7 @@ Reading bank statements is tedious: long PDFs, inconsistent layouts, and no easy
 | :-- | :-- |
 | **Multi-bank parsing** | Dedicated parsers for SBI, HDFC and ICICI statements, plus generic CSV import |
 | **Scanned PDF support** | Automatic detection of image-only PDFs, with Tesseract OCR as a fallback |
-| **Smart categorization** | 12 default categories (Food, Rent, Utilities, Shopping, EMI, Salary, Transport, Entertainment, Healthcare, Education, Transfer, ATM) driven by editable keyword lists |
+| **Smart categorization** | 10 default categories (Food, Rent, Utilities, Shopping, EMI, Salary, Transport, Entertainment, Healthcare, Education) driven by editable keyword lists |
 | **Merchant extraction** | Strips UPI/IMPS/NEFT prefixes, reference numbers and IFSC codes to leave a readable merchant name |
 | **Dashboard** | Category pie, income vs. expense bars, balance line, and spend heatmap |
 | **Insights** | Statistical anomaly detection, top merchants, savings rate, category budget warnings, peak spend day, recurring-payment detection |
@@ -74,7 +74,7 @@ Reading bank statements is tedious: long PDFs, inconsistent layouts, and no easy
 ```bash
 git clone https://github.com/sanchitc05/InsightBank-AI.git
 cd InsightBank-AI
-cp .env.example .env      # optional: customize DB credentials and JWT_SECRET_KEY
+cp backend/.env.example backend/.env      # then set JWT_SECRET_KEY (see below)
 docker compose up --build
 ```
 
