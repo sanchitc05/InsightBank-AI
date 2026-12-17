@@ -81,3 +81,12 @@ dev_log.txt
 .gemini/
 .planning/
 gsd-template/
+adapters/
+/scripts/
+docs/GSD-STYLE.md
+docs/PROJECT_RULES.md
+docs/runbook.md
+docs/model-selection-playbook.md
+docs/model_capabilities.yaml
+docs/token-optimization-guide.md
+docs/bank-analyzer-master-prompt.md
