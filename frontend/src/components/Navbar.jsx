@@ -29,9 +29,6 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [mobileOpen]);
 
-  // Handle mobile menu on public/auth pages
-  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
-
   return (
     <nav
       ref={navRef}

@@ -167,6 +167,45 @@ function SummaryTable({ summaries, statements }) {
   );
 }
 
+function CategoryTooltip({ active, payload }) {
+  if (!active || !payload || payload.length === 0) return null;
+  const data = payload[0].payload;
+  const changeValue = data.change_pct;
+  const changeText = changeValue === null
+    ? '—'
+    : `${changeValue > 0 ? '+' : ''}${changeValue.toFixed(1)}%`;
+  const changeColor = changeValue === null
+    ? '#94a3b8'
+    : changeValue > 0
+      ? '#10b981'
+      : '#f43f5e';
+
+  return (
+    <div
+      style={{
+        background: 'rgba(15, 23, 42, 0.9)',
+        backdropFilter: 'blur(8px)',
+        border: '1px solid rgba(255,255,255,0.1)',
+        borderRadius: '16px',
+        padding: '12px 16px',
+        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)',
+      }}
+    >
+      <p style={{ color: '#fff', marginBottom: '8px', fontSize: '13px', fontWeight: 700 }}>
+        {data.fullName || data.name}
+      </p>
+      {payload.map((item) => (
+        <p key={item.dataKey} style={{ fontSize: '12px', fontWeight: 700, color: item.color, marginBottom: '4px' }}>
+          {item.dataKey}: {formatINR(item.value)}
+        </p>
+      ))}
+      <p style={{ fontSize: '12px', fontWeight: 700, color: changeColor }}>
+        Change: {changeText}
+      </p>
+    </div>
+  );
+}
+
 // ── Category Comparison Chart ─────────────────────
 function CategoryChart({ categoryComparison, statements, chartData: preComputedChartData }) {
   if (!categoryComparison || categoryComparison.length === 0) {
@@ -188,45 +227,6 @@ function CategoryChart({ categoryComparison, statements, chartData: preComputedC
     'Statement B': cat.amount_b,
     change_pct: cat.change_pct,
   }));
-
-  const CategoryTooltip = ({ active, payload }) => {
-    if (!active || !payload || payload.length === 0) return null;
-    const data = payload[0].payload;
-    const changeValue = data.change_pct;
-    const changeText = changeValue === null
-      ? '—'
-      : `${changeValue > 0 ? '+' : ''}${changeValue.toFixed(1)}%`;
-    const changeColor = changeValue === null
-      ? '#94a3b8'
-      : changeValue > 0
-        ? '#10b981'
-        : '#f43f5e';
-
-    return (
-      <div
-        style={{
-          background: 'rgba(15, 23, 42, 0.9)',
-          backdropFilter: 'blur(8px)',
-          border: '1px solid rgba(255,255,255,0.1)',
-          borderRadius: '16px',
-          padding: '12px 16px',
-          boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)',
-        }}
-      >
-        <p style={{ color: '#fff', marginBottom: '8px', fontSize: '13px', fontWeight: 700 }}>
-          {data.fullName || data.name}
-        </p>
-        {payload.map((item) => (
-          <p key={item.dataKey} style={{ fontSize: '12px', fontWeight: 700, color: item.color, marginBottom: '4px' }}>
-            {item.dataKey}: {formatINR(item.value)}
-          </p>
-        ))}
-        <p style={{ fontSize: '12px', fontWeight: 700, color: changeColor }}>
-          Change: {changeText}
-        </p>
-      </div>
-    );
-  };
 
   return (
     <div className="h-[400px] w-full mt-4">

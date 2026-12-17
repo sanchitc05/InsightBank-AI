@@ -26,7 +26,7 @@ export const AuthProvider = ({ children }) => {
       try {
         await refreshSession();
         setIsAuthenticated(true);
-      } catch (err) {
+      } catch {
         setIsAuthenticated(false);
         setUser(null);
       } finally {

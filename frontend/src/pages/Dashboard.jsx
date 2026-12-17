@@ -70,7 +70,7 @@ function SummaryCard({ label, value, sublabel, icon: Icon, trend, colorClass }) 
 }
 
 // ── Merchant Bar ───────────────────────────────
-function MerchantItem({ name, total, percentage, color, maxAmount }) {
+function MerchantItem({ name, total, color, maxAmount }) {
   return (
     <div className="group space-y-2">
       <div className="flex justify-between items-end">
